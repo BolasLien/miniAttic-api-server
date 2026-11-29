@@ -1,2 +1,8 @@
-node_modules
+.dev.vars
+.e2e-dist
 .env
+.scratch
+.wrangler
+node_modules
+playwright-report
+test-results

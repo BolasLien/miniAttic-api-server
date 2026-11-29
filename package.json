@@ -1,49 +1,23 @@
 {
-  "type": "module",
   "name": "miniattic-api-server",
-  "version": "1.0.0",
-  "description": "",
-  "engines": {
-    "node": "14.0.0"
-  },
-  "main": "index.js",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "小閣樓網路商店的示範後端（Cloudflare Worker + D1），API 網址與回傳格式沿用舊版 Express 後端",
   "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js"
+    "dev": "wrangler dev --test-scheduled",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "test": "node --test test/*.test.mjs",
+    "e2e": "playwright test",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BolasLien/miniattic-api-server.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/BolasLien/miniattic-api-server/issues"
-  },
-  "homepage": "https://github.com/BolasLien/miniattic-api-server#readme",
-  "dependencies": {
-    "axios": "^0.19.2",
-    "body-parser": "^1.19.0",
-    "connect-mongo": "^3.2.0",
-    "cors": "^2.8.5",
-    "dotenv": "^8.2.0",
-    "express": "^4.17.1",
-    "express-session": "^1.17.1",
-    "jsonwebtoken": "^8.5.1",
-    "md5": "^2.2.1",
-    "mongoose": "^5.9.22",
-    "mongoose-beautiful-unique-validation": "^7.1.1",
-    "multer": "^1.4.2",
-    "multer-ftp": "^1.2.0",
-    "validator": "^13.1.1"
-  },
   "devDependencies": {
-    "eslint": "^7.4.0",
-    "eslint-config-standard": "^14.1.1",
-    "eslint-plugin-import": "^2.22.0",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-promise": "^4.2.1",
-    "eslint-plugin-standard": "^4.0.1"
+    "@playwright/test": "1.65.1",
+    "wrangler": "4.162.0"
   }
 }
