@@ -50,7 +50,7 @@ CASA 55 條：符合 33、不符合 3（1.2.1、3.3.1、6.1.1）、不適用 19�
 | 3.1.6 目錄列表 | 符合 | 靜態檔只開 `public/`，不列目錄；`/image/:item` 只回白名單內的檔名（`src/routes/images.js:31`；測試 `..%2Fwrangler.jsonc` 回 404） | |
 | 3.2.1／3.2.2 OAuth | 不適用 | 沒有 OAuth | |
 | 3.3.1 管理介面 MFA | 不符合 | 示範店長帳號刻意公開、沒有 MFA；見 LOW-2 | LOW |
-| 4.1.1 全程 TLS | 符合 | 非 HTTPS 請求回 403（`src/index.js:38`，本機以 `--var LOCAL_DEV:false` 實測回「請使用 HTTPS」）；網域走 Cloudflare 憑證。部署後再實測一次 | |
+| 4.1.1 全程 TLS | 符合 | 非 HTTPS 請求回 403（`src/index.js:38`，本機以 `--var LOCAL_DEV:false` 實測回「請使用 HTTPS」；部署後 `http://miniattic-api.bolaslien.com/webdata` 實測回 403）；網域走 Cloudflare 憑證 | |
 | 4.1.2 可信任的憑證 | 符合 | 對外只有 Cloudflare 管理的憑證；Worker 沒有對外連線（只用 D1、靜態檔 binding） | |
 | 4.1.3 沒有弱加密 | 符合 | SHA-256 HMAC、PBKDF2-SHA256；舊版的 MD5 密碼已移除 | |
 | 4.1.4 加密模組安全失敗 | 符合 | 驗章例外一律當成無效 token（`src/auth.js:51`～`:56`）；沒有對稱式加解密，不會有 padding oracle | |
@@ -68,7 +68,7 @@ CASA 55 條：符合 33、不符合 3（1.2.1、3.3.1、6.1.1）、不適用 19�
 | 6.1.1 沒有已知漏洞的元件 | 不符合 | 本 repo `npm audit` 0 個；舊前台、舊後台的前端套件（axios 0.18／0.19、quasar 1、shvl、vue 2）有已知漏洞，見 MEDIUM-1 | MEDIUM |
 | 6.2.1 正式環境不開除錯 | 符合 | 錯誤只回「伺服器錯誤」（`src/http.js:29`）；`/__scheduled` 只在本機 `wrangler dev --test-scheduled` 存在；`workers_dev`、`preview_urls` 關閉 | |
 | 6.3.1 不用 Origin 做存取控制 | 符合 | CORS 白名單只控制瀏覽器能不能讀回應（`src/http.js:51`）；權限只看 token | |
-| 6.4.1 子網域接管 | 符合 | 用 Workers Custom Domain（`wrangler.jsonc` routes），DNS 記錄由 Cloudflare 建立並綁在 Worker；前台、後台不再指向 `miniattic.herokuapp.com`。部署後確認 DNS 記錄 | |
+| 6.4.1 子網域接管 | 符合 | 用 Workers Custom Domain（`wrangler.jsonc` routes），DNS 記錄由 Cloudflare 建立並綁在 Worker；前台、後台不再指向 `miniattic.herokuapp.com`（已重新發布）；部署後 `*.workers.dev` 網址回 404 | |
 | 6.5.1 不記錄帳密 | 符合 | 只記例外名稱與訊息，不記 request body 或標頭（`src/http.js:29`） | |
 | 6.6.1 登出清除瀏覽器儲存 | 符合 | 登出時前台、後台都把 localStorage（vuex-persistedstate）裡的 token、使用者清空（同 2.2.1）；購物車不是機密資料 | |
 | 6.7.1 伺服器密鑰安全存放 | 符合 | `JWT_KEY` 用 `wrangler secret`；本機 `.dev.vars` 在 `.gitignore`；gitleaks 掃三個 repo 的 git 歷史與本 repo 原始碼：no leaks found | |
