@@ -38,6 +38,7 @@ test('店長：後台改商品、分類、付款、訂單、首頁 → 前台看
 
   // ---- 商品：新增、修改（名稱放 HTML）、刪除 ----
   await page.goto(`${BACK}/Products`)
+  await expect(page.locator('.text-h4', { hasText: '商品列表' })).toBeVisible()
   await expect(page.getByText('經典濃巧克力布朗尼')).toBeVisible()
   await page.getByRole('button', { name: '新增商品' }).click()
   await dialog(page).getByPlaceholder('商品名稱').fill('示範新品蛋糕')
@@ -60,6 +61,7 @@ test('店長：後台改商品、分類、付款、訂單、首頁 → 前台看
 
   // ---- 分類：新增、修改、刪除 ----
   await page.goto(`${BACK}/Category`)
+  await expect(page.locator('.text-h4', { hasText: '分類列表' })).toBeVisible()
   await page.getByRole('button', { name: '新增分類' }).click()
   await dialog(page).getByPlaceholder('序號').fill('9')
   await dialog(page).getByPlaceholder('分類名稱').fill('塔派')
@@ -79,6 +81,7 @@ test('店長：後台改商品、分類、付款、訂單、首頁 → 前台看
 
   // ---- 付款方式：新增、修改、刪除 ----
   await page.goto(`${BACK}/Payment`)
+  await expect(page.locator('.text-h4', { hasText: '付款方式' })).toBeVisible()
   await page.getByRole('button', { name: '新增分類' }).click()
   await dialog(page).getByPlaceholder('序號').fill('8')
   await dialog(page).getByPlaceholder('名稱').fill('LINE Pay（示範）')
@@ -100,6 +103,7 @@ test('店長：後台改商品、分類、付款、訂單、首頁 → 前台看
 
   // ---- 訂單：把「尚未付款」改成「待出貨」 ----
   await page.goto(`${BACK}/Orders`)
+  await expect(page.locator('.text-h4', { hasText: '訂單列表' })).toBeVisible()
   await page.locator('tr', { hasText: '尚未付款' }).getByRole('button', { name: '編輯內容' }).click()
   await dialog(page).locator('.q-select').click()
   await page.locator('.q-menu .q-item', { hasText: '待出貨' }).click()

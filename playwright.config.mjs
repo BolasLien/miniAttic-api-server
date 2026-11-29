@@ -5,6 +5,7 @@ const STATE = '.wrangler/e2e-state'
 
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: 'public/**',
   workers: 1,
   timeout: 120000,
   expect: { timeout: 10000 },

@@ -56,6 +56,7 @@ npm run dev            # http://localhost:8787
 ```sh
 npm test                                  # API 測試（自動啟動本機 Worker）
 ./e2e/build-apps.sh && npm run e2e        # 端到端：打包舊前台、舊後台，用瀏覽器走完顧客與店長流程（會錄影）
+npx playwright test -c playwright.public.config.mjs  # 部署後：用公開網址走一次顧客與店長流程（店長的修改會在最後改回預設）
 ```
 
 ## 部署
