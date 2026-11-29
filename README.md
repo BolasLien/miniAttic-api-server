@@ -1,12 +1,12 @@
 # 小閣樓網路商店：API
 
-[前台 DEMO](https://bolaslien.github.io/miniAttic-front-app/)
-
 小閣樓是三個 repo 組成的全端作品：
 
-- [前台](https://github.com/BolasLien/miniAttic-front-app)（Vue 2 + Bootstrap-Vue）
-- [後台管理系統](https://github.com/BolasLien/miniAttic-back-app)（Quasar）
-- API（本 repo）
+| 部分 | GitHub | 線上網址 |
+| --- | --- | --- |
+| 前台（Vue 2 + Bootstrap-Vue） | [miniAttic-front-app](https://github.com/BolasLien/miniAttic-front-app) | <https://bolaslien.github.io/miniAttic-front-app/> |
+| 後台管理系統（Quasar） | [miniAttic-back-app](https://github.com/BolasLien/miniAttic-back-app) | <https://bolaslien.github.io/miniAttic-back-app/> |
+| API（本 repo，Cloudflare Worker + D1） | [miniAttic-api-server](https://github.com/BolasLien/miniAttic-api-server) | <https://miniattic-api.bolaslien.com> |
 
 ## 示範帳號
 
@@ -22,7 +22,7 @@
 ## 架構
 
 - Cloudflare Workers + D1（SQLite），不依賴其他平台
-- API 網址與回傳格式沿用舊版（Express + MongoDB Atlas + FTP，保留在 git tag `v1-express-mongodb`），舊前台、舊後台只換 API 網址
+- API 網址與回傳格式沿用舊版（保留在 git tag `v1-express-mongodb`），舊前台、舊後台只換 API 網址
 - 每天排程（`wrangler.jsonc` 的 `triggers.crons`）把資料清回 `src/seed.js` 的預設內容
 - 後台上傳圖片不保存檔案，改成換一張現有的示範圖片（避免公開網址被拿來放檔案）
 - 圖片來源與授權見 [ASSETS.md](ASSETS.md)
