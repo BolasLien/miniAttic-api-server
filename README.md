@@ -58,13 +58,11 @@ npm test                                  # API 測試（自動啟動本機 Work
 ./e2e/build-apps.sh && npm run e2e        # 端到端：打包舊前台、舊後台，用瀏覽器走完顧客與店長流程（會錄影）
 ```
 
-舊後台要 `@quasar/app` 2.4 以上才能用 Node 22 打包（舊版綁的 node-sass 不支援）；還沒升級前，可以用 `BACK_APP_DIR=<已升級的副本> ./e2e/build-apps.sh` 指到另一份。
-
 ## 部署
 
 ```sh
 npx wrangler secret put JWT_KEY   # 第一次：輸入 32 字以上的隨機字串
-npm run deploy                    # 部署到 miniattic-api.bolaslien.com（第一次會自動建立 D1），再套用 migration
+npm run deploy                    # 部署到 miniattic-api.bolaslien.com，再套用 D1 migration
 ```
 
-第一次部署後資料庫是空的，第一個請求會自動寫入預設資料。
+D1 資料庫 `miniattic` 已建立（id 在 `wrangler.jsonc`）。資料庫是空的時候，第一個請求會自動寫入預設資料。

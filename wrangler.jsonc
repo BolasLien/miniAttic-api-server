@@ -12,8 +12,7 @@
   // 商品與首頁圖片（授權見 ASSETS.md）；/image/:item 由 Worker 轉到這裡
   "assets": { "directory": "./public", "binding": "ASSETS" },
 
-  // 第一次部署時 wrangler 會自動建立資料庫並把 database_id 寫回這裡
-  "d1_databases": [{ "binding": "DB", "database_name": "miniattic", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "miniattic", "database_id": "36510f57-7425-4b2e-918e-c16d9f458be5", "migrations_dir": "migrations" }],
 
   // 每天 03:00（台灣時間）清回預設資料
   "triggers": { "crons": ["0 19 * * *"] },
