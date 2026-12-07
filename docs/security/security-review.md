@@ -11,10 +11,10 @@
 | --- | --- | --- |
 | CRITICAL | 0 | |
 | HIGH | 0 | |
-| MEDIUM | 1 | 舊後台的 Quasar 1 有已知漏洞（CASA 6.1.1） |
+| MEDIUM | 0 | （MEDIUM-1 舊後台 Quasar 1 漏洞：2026-12-07 升級 Quasar 2 後已清） |
 | LOW／INFO | 4 | 公開的示範帳號（1.2.1）、示範店長沒有 MFA（3.3.1）、PBKDF2 次數受平台上限、所有訪客共用一個示範顧客帳號 |
 
-CASA 55 條：符合 33、不符合 3（1.2.1、3.3.1、6.1.1）、不適用 19。CRITICAL／HIGH 為 0。
+CASA 55 條：符合 34、不符合 2（1.2.1、3.3.1）、不適用 19。CRITICAL／HIGH 為 0。
 
 ## 威脅模型（示範站的前提）
 
@@ -65,7 +65,7 @@ CASA 55 條：符合 33、不符合 3（1.2.1、3.3.1、6.1.1）、不適用 19�
 | 5.1.9 OS 指令注入 | 符合 | Worker 沒有 shell，也不執行外部指令 | |
 | 5.1.10 檔案引入 | 符合 | 圖片檔名白名單與別名表（`src/routes/images.js:8`、`:17`），不組檔案路徑 | |
 | 5.2.1 惡意上傳 | 符合 | 上傳要店長 token、要 Content-Length、限 1MB、限 `image/*`；檔案不保存，只換成現有示範圖片（`src/routes/images.js:43`～`:75`；測試「上傳圖片」） | |
-| 6.1.1 沒有已知漏洞的元件 | 不符合 | 本 repo `npm audit` 0 個。2026-12-07 升級後 `npm audit --omit=dev`：舊前台 high／critical 0（axios 1.22、vuex-persistedstate 4.1、node-fetch 2.7，剩 vue 2 的 6 個 low）；舊後台 axios 1.22、vuex-persistedstate 4.1，只剩 quasar 1 一個 critical（GHSA-3r53-75j5-3g7j，1.x 沒有修補版），要升 Quasar 2（Vue 3 改版）才能清，見 MEDIUM-1。升級後 e2e 兩支通過 | MEDIUM |
+| 6.1.1 沒有已知漏洞的元件 | 符合 | 本 repo `npm audit` 0 個。2026-12-07 升級後 `npm audit --omit=dev`：舊前台 high／critical 0（axios 1.22、vuex-persistedstate 4.1、node-fetch 2.7，剩 vue 2 的 6 個 low，可利用性見「相依套件」）；舊後台升級 Quasar 2.36（Vue 3.5、vue-router 5、vuex 4.1，打包改用 `@quasar/app-vite` 3.10）後 0 個漏洞（原 quasar 1 的 GHSA-3r53-75j5-3g7j 已清，見 MEDIUM-1）。升級後 e2e 兩支通過 | |
 | 6.2.1 正式環境不開除錯 | 符合 | 錯誤只回「伺服器錯誤」（`src/http.js:29`）；`/__scheduled` 只在本機 `wrangler dev --test-scheduled` 存在；`workers_dev`、`preview_urls` 關閉 | |
 | 6.3.1 不用 Origin 做存取控制 | 符合 | CORS 白名單只控制瀏覽器能不能讀回應（`src/http.js:51`）；權限只看 token | |
 | 6.4.1 子網域接管 | 符合 | 用 Workers Custom Domain（`wrangler.jsonc` routes），DNS 記錄由 Cloudflare 建立並綁在 Worker；前台、後台不再指向 `miniattic.herokuapp.com`（已重新發布）；部署後 `*.workers.dev` 網址回 404 | |
@@ -98,7 +98,7 @@ API 清單：`GET /webdata`、`/products`、`/categorys`、`/payments`、`/pages
 - A01 存取控制、A07 驗證：同 CASA 第 1～3 章。
 - A03 注入：SQL 參數綁定；XSS 以 e2e 實測（CASA 5.1.7）。
 - A05 設定：HTTPS only、安全標頭、`workers_dev` 關閉。
-- A06 元件：見 MEDIUM-1。
+- A06 元件：見 MEDIUM-1（已修）。
 - A08 完整性：沒有反序列化使用者資料；D1 裡的 JSON 只由伺服器寫入。
 - A09 記錄：開啟 Workers Observability，不記錄敏感資料。
 
@@ -111,13 +111,14 @@ gitleaks 8：`miniAttic-api-server`、`miniAttic-front-app`、`miniAttic-back-ap
 - 本 repo：只有 devDependencies（`wrangler`、`@playwright/test`），`npm audit` 0 個漏洞；Worker 執行時沒有第三方套件。
 - 舊前台（`npm audit --omit=dev`）：axios 0.19（high）、follow-redirects（high）、node-fetch（high）、shvl（critical）、vue 2（low）。
 - 舊後台（升級 `@quasar/app` 2.4.4 後的副本）：axios 0.18（high）、follow-redirects（high）、quasar 1（critical）、shvl（critical）、vue／vuex（low）。
+- 舊後台 2026-12-07 升級 Quasar 2.36（Vue 3）後，`npm audit --omit=dev`：0 個漏洞。
 - 可利用性（逐一檢查後判定，不擋上線）：axios 的 SSRF、proxy、follow-redirects 問題只發生在 Node.js 轉接器，瀏覽器用 XHR；axios 的原型汙染 gadget 需要另一個原型汙染來源；XSRF token 外洩需要 XSRF cookie（本站沒有）。shvl 只被 vuex-persistedstate 用固定路徑讀寫同網域的 localStorage，攻擊者控制不了路徑。quasar `extend()` 原型汙染：兩個前端都沒有呼叫 `extend` 處理 API 資料；其餘 quasar 漏洞只影響 SSR 或 iOS SafariViewController，後台是 SPA。node-fetch 來自 bootstrap-vue 的安裝期贊助訊息套件，不會打包進網站。vue 的 ReDoS 只在執行期編譯樣板時觸發，正式打包已預先編譯。
 
 ## 發現與處理
 
 | 編號 | 等級 | 內容 | 處理 |
 | --- | --- | --- | --- |
-| MEDIUM-1 | MEDIUM | 舊後台的 Quasar 1 有已知漏洞（CASA 6.1.1），目前沒有可利用路徑：後台是 SPA，沒有 SSR、沒有 Cordova，後台程式沒有直接呼叫 `extend()`、`openURL()` | axios、vuex-persistedstate 已升級（NX-297）；Quasar 2 屬於 Vue 3 改版，另開票 |
+| MEDIUM-1 | MEDIUM（已修） | 舊後台的 Quasar 1 有已知漏洞（CASA 6.1.1），目前沒有可利用路徑：後台是 SPA，沒有 SSR、沒有 Cordova，後台程式沒有直接呼叫 `extend()`、`openURL()` | axios、vuex-persistedstate 已升級（NX-297）；2026-12-07 升級 Quasar 2（NX-322），舊後台 `npm audit --omit=dev` 0 個漏洞，e2e 兩支通過 |
 | LOW-1 | LOW | 公開的示範帳號（CASA 1.2.1） | 設計如此；店長權限只涵蓋示範資料、每天清除、有頻率與數量上限。開票記錄 |
 | LOW-2 | LOW | 示範店長沒有 MFA（CASA 3.3.1） | 同上；Cloudflare 帳號本身不受影響 |
 | LOW-3 | INFO | PBKDF2 100,000 次低於 OWASP 建議的 600,000 次（Workers 上限 100,000） | 資料庫只有兩組公開的示範密碼，沒有真實密碼；開票記錄 |
