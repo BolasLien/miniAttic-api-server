@@ -1,6 +1,6 @@
 # 小閣樓 API 資安自我檢查
 
-- 最後審查：2026-11-29
+- 最後審查：2026-11-29（6.1.1 於 2026-12-07 重檢）
 - CASA 規格：ADA CASA Specification v2.1.1（2026-06-03），逐條依 Test Guide 的 AL1 判定
 - 範圍：`miniAttic-api-server`（Cloudflare Worker + D1）；舊前台 `miniAttic-front-app`、舊後台 `miniAttic-back-app` 只看與 API 互動的部分（顯示後台寫入的文字、token 存放、相依套件）
 - 這是自我檢查，不是 ADA 認證；沒有跑 ADA 指定的 DAST（Burp Suite）掃描，需要掃描證據的條目以程式碼與自動測試為證據
@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | CRITICAL | 0 | |
 | HIGH | 0 | |
-| MEDIUM | 1 | 舊前台、舊後台的前端套件有已知漏洞（CASA 6.1.1） |
+| MEDIUM | 1 | 舊後台的 Quasar 1 有已知漏洞（CASA 6.1.1） |
 | LOW／INFO | 4 | 公開的示範帳號（1.2.1）、示範店長沒有 MFA（3.3.1）、PBKDF2 次數受平台上限、所有訪客共用一個示範顧客帳號 |
 
 CASA 55 條：符合 33、不符合 3（1.2.1、3.3.1、6.1.1）、不適用 19。CRITICAL／HIGH 為 0。
@@ -65,7 +65,7 @@ CASA 55 條：符合 33、不符合 3（1.2.1、3.3.1、6.1.1）、不適用 19�
 | 5.1.9 OS 指令注入 | 符合 | Worker 沒有 shell，也不執行外部指令 | |
 | 5.1.10 檔案引入 | 符合 | 圖片檔名白名單與別名表（`src/routes/images.js:8`、`:17`），不組檔案路徑 | |
 | 5.2.1 惡意上傳 | 符合 | 上傳要店長 token、要 Content-Length、限 1MB、限 `image/*`；檔案不保存，只換成現有示範圖片（`src/routes/images.js:43`～`:75`；測試「上傳圖片」） | |
-| 6.1.1 沒有已知漏洞的元件 | 不符合 | 本 repo `npm audit` 0 個；舊前台、舊後台的前端套件（axios 0.18／0.19、quasar 1、shvl、vue 2）有已知漏洞，見 MEDIUM-1 | MEDIUM |
+| 6.1.1 沒有已知漏洞的元件 | 不符合 | 本 repo `npm audit` 0 個。2026-12-07 升級後 `npm audit --omit=dev`：舊前台 high／critical 0（axios 1.22、vuex-persistedstate 4.1、node-fetch 2.7，剩 vue 2 的 6 個 low）；舊後台 axios 1.22、vuex-persistedstate 4.1，只剩 quasar 1 一個 critical（GHSA-3r53-75j5-3g7j，1.x 沒有修補版），要升 Quasar 2（Vue 3 改版）才能清，見 MEDIUM-1。升級後 e2e 兩支通過 | MEDIUM |
 | 6.2.1 正式環境不開除錯 | 符合 | 錯誤只回「伺服器錯誤」（`src/http.js:29`）；`/__scheduled` 只在本機 `wrangler dev --test-scheduled` 存在；`workers_dev`、`preview_urls` 關閉 | |
 | 6.3.1 不用 Origin 做存取控制 | 符合 | CORS 白名單只控制瀏覽器能不能讀回應（`src/http.js:51`）；權限只看 token | |
 | 6.4.1 子網域接管 | 符合 | 用 Workers Custom Domain（`wrangler.jsonc` routes），DNS 記錄由 Cloudflare 建立並綁在 Worker；前台、後台不再指向 `miniattic.herokuapp.com`（已重新發布）；部署後 `*.workers.dev` 網址回 404 | |
@@ -117,7 +117,7 @@ gitleaks 8：`miniAttic-api-server`、`miniAttic-front-app`、`miniAttic-back-ap
 
 | 編號 | 等級 | 內容 | 處理 |
 | --- | --- | --- | --- |
-| MEDIUM-1 | MEDIUM | 舊前台、舊後台的前端套件有已知漏洞（CASA 6.1.1），目前沒有可利用路徑 | 開票：升級 axios、vuex-persistedstate；後台換 Quasar 2 屬於改版，另評估 |
+| MEDIUM-1 | MEDIUM | 舊後台的 Quasar 1 有已知漏洞（CASA 6.1.1），目前沒有可利用路徑：後台是 SPA，沒有 SSR、沒有 Cordova，後台程式沒有直接呼叫 `extend()`、`openURL()` | axios、vuex-persistedstate 已升級（NX-297）；Quasar 2 屬於 Vue 3 改版，另開票 |
 | LOW-1 | LOW | 公開的示範帳號（CASA 1.2.1） | 設計如此；店長權限只涵蓋示範資料、每天清除、有頻率與數量上限。開票記錄 |
 | LOW-2 | LOW | 示範店長沒有 MFA（CASA 3.3.1） | 同上；Cloudflare 帳號本身不受影響 |
 | LOW-3 | INFO | PBKDF2 100,000 次低於 OWASP 建議的 600,000 次（Workers 上限 100,000） | 資料庫只有兩組公開的示範密碼，沒有真實密碼；開票記錄 |
